@@ -128,9 +128,9 @@ export async function POST(request: Request) {
 
     const invalid = await storeEvent(request, origin, payload);
 
-    if (invalid === NOT_KOMOREBI) {
-      return Response.json({ success: true, stored: false }, { headers });
-    }
+    //if (invalid === NOT_KOMOREBI) {
+      //return Response.json({ success: true, stored: false }, { headers });
+    //}
 
     if (invalid) {
       return Response.json({ success: false, error: invalid }, { status: 400, headers });
