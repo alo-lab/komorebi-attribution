@@ -27,10 +27,6 @@
   // Never sent in clear text; hashed with SHA-256 if provided.
   var HASHED_FIELDS = ["email", "phone"];
 
-  // Temporary check for raw emails in page URLs. Also enforced in /api/collect.
-  var LEAK_CHECK_UNTIL = Date.parse("2027-01-01T06:00:00Z");
-  var EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-
   var stub = window.komorebi;
   var queue = (stub && stub.q) || [];
   if (stub && stub.loaded) return;
@@ -208,35 +204,10 @@
     });
   }
 
-  // For visitors who aren't ours: reports only whether the URL carries an email, in which
-  // parameter, and which channel/partner code the link belongs to. Nothing about the person
-  // is sent or stored: no email, URL, visitor ID or cookie.
-  function leakCheck() {
-    if (Date.now() > LEAK_CHECK_UNTIL) return;
-
-    var search = new URLSearchParams(window.location.search);
-    var leakParam = null;
-    search.forEach(function (value, key) {
-      var text = value;
-      try { text = decodeURIComponent(value); } catch {}
-      if (!leakParam && EMAIL.test(text)) leakParam = key;
-    });
-
-    var partner = (search.get("utm_campaign") || "").match(/^partnership\d+-\d+/);
-    send({
-      event: "leak_check",
-      channel: search.get("utm_source"),
-      partner: partner ? partner[0] : null,
-      email_in_url: !!leakParam,
-      param: leakParam
-    });
-  }
-
   var commands = {
     init: function (options) {
       for (var key in options) config[key] = options[key];
       track("page_view");
-      if (!isKomorebi(load(), urlParams())) leakCheck();
     },
     track: track
   };
