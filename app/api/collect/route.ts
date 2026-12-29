@@ -57,7 +57,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
   };
 }
 
-const NOT_KOMOREBI = "Not Komorebi traffic";
+//const NOT_KOMOREBI = "Not Komorebi traffic";
 
 async function storeEvent(request: Request, origin: string, payload: Record<string, unknown>) {
   const eventName = typeof payload.event === "string" ? payload.event : "";
