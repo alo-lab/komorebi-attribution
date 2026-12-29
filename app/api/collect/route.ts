@@ -59,6 +59,34 @@ function corsHeaders(origin: string | null): Record<string, string> {
 
 const NOT_KOMOREBI = "Not Komorebi traffic";
 
+// Temporary check for raw emails in page URLs, sent by pixel.js for visitors who aren't ours.
+// Only these fields are kept: never the IP, browser, URL, email or any visitor ID.
+const LEAK_CHECK_UNTIL = Date.parse("2027-01-01T06:00:00Z");
+
+function label(value: unknown, pattern: RegExp) {
+  if (typeof value !== "string" || !value) return null;
+  return pattern.test(value) ? value : "other";
+}
+
+async function storeLeakCheck(payload: Record<string, unknown>) {
+  if (Date.now() > LEAK_CHECK_UNTIL) return;
+
+  const { error } = await supabase.from("raw_events").insert({
+    source: "leak_check",
+    event_name: "leak_check",
+    payload: {
+      channel: label(payload.channel, /^[a-z_-]{1,30}$/i),
+      partner: label(payload.partner, /^partnership\d{1,6}-\d{1,6}$/),
+      email_in_url: payload.email_in_url === true,
+      param: label(payload.param, /^[a-z0-9_]{1,30}$/i),
+    },
+  });
+
+  if (error) {
+    throw error;
+  }
+}
+
 async function storeEvent(request: Request, origin: string, payload: Record<string, unknown>) {
   const eventName = typeof payload.event === "string" ? payload.event : "";
 
@@ -124,6 +152,11 @@ export async function POST(request: Request) {
 
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return Response.json({ success: false, error: "Invalid payload" }, { status: 400, headers });
+    }
+
+    if (payload.event === "leak_check") {
+      await storeLeakCheck(payload);
+      return Response.json({ success: true }, { headers });
     }
 
     const invalid = await storeEvent(request, origin, payload);
