@@ -117,7 +117,7 @@
     var params = urlParams();
     var referrer = externalReferrer();
 
-    if (!isKomorebi(state, params)) return null;
+    
 
     state.visitor_id = visitorId();
 
