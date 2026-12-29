@@ -59,9 +59,6 @@ function corsHeaders(origin: string | null): Record<string, string> {
 
 const NOT_KOMOREBI = "Not Komorebi traffic";
 
-// Approved one-hour capture of all visitors; the Komorebi-only filter returns by itself after this.
-const OPEN_UNTIL = Date.parse("2026-12-29T21:32:21Z");
-
 async function storeEvent(request: Request, origin: string, payload: Record<string, unknown>) {
   const eventName = typeof payload.event === "string" ? payload.event : "";
 
@@ -71,7 +68,7 @@ async function storeEvent(request: Request, origin: string, payload: Record<stri
 
   // Only Komorebi traffic (arrived through a ClickFlare click) is stored; the offer's
   // other visitors aren't ours to keep. pixel.js already skips them; this is the backstop.
-  if (Date.now() > OPEN_UNTIL && !clickflareClickId(payload as PixelPayload) && !payload.cf_click_id) {
+  if (!clickflareClickId(payload as PixelPayload) && !payload.cf_click_id) {
     return NOT_KOMOREBI;
   }
 

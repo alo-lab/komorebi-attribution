@@ -27,9 +27,6 @@
   // Never sent in clear text; hashed with SHA-256 if provided.
   var HASHED_FIELDS = ["email", "phone"];
 
-  // Approved one-hour capture of all visitors; the Komorebi-only filter returns by itself after this.
-  var OPEN_UNTIL = Date.parse("2026-12-29T21:32:21Z");
-
   var stub = window.komorebi;
   var queue = (stub && stub.q) || [];
   if (stub && stub.loaded) return;
@@ -120,7 +117,7 @@
     var params = urlParams();
     var referrer = externalReferrer();
 
-    if (Date.now() > OPEN_UNTIL && !isKomorebi(state, params)) return null;
+    if (!isKomorebi(state, params)) return null;
 
     state.visitor_id = visitorId();
 
