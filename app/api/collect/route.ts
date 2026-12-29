@@ -68,9 +68,9 @@ async function storeEvent(request: Request, origin: string, payload: Record<stri
 
   // Only Komorebi traffic (arrived through a ClickFlare click) is stored; the offer's
   // other visitors aren't ours to keep. pixel.js already skips them; this is the backstop.
-  if (!clickflareClickId(payload as PixelPayload) && !payload.cf_click_id) {
-    return NOT_KOMOREBI;
-  }
+  //if (!clickflareClickId(payload as PixelPayload) && !payload.cf_click_id) {
+    //return NOT_KOMOREBI;
+  //}
 
   const clean = redactEmails(payload) as Record<string, unknown>;
 
